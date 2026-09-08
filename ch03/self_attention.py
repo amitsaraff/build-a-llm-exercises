@@ -76,6 +76,36 @@ class CausalAttention(nn.Module):
         return context_vec
 
 
+class MultiHeadAttentionWrapper(nn.Module):
+    """Simple wrapper that stacks multiple causal attention heads."""
+
+    def __init__(
+        self,
+        d_in: int,
+        d_out: int,
+        context_length: int,
+        dropout: float,
+        num_heads: int,
+        qkv_bias: bool = False,
+    ) -> None:
+        super().__init__()
+        self.heads = nn.ModuleList(
+            [
+                CausalAttention(
+                    d_in,
+                    d_out,
+                    context_length,
+                    dropout=dropout,
+                    qkv_bias=qkv_bias,
+                )
+                for _ in range(num_heads)
+            ]
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.cat([head(x) for head in self.heads], dim=-1)
+
+
 class MultiHeadAttention(nn.Module):
     """Threaded multi-head attention with a causal mask."""
 
@@ -164,6 +194,15 @@ def main() -> None:
         num_heads=2,
     )
     print("MultiHeadAttention.shape:", multi_head(batch).shape)
+
+    wrapped = MultiHeadAttentionWrapper(
+        d_in,
+        d_out,
+        context_length=batch.shape[1],
+        dropout=0.0,
+        num_heads=2,
+    )
+    print("MultiHeadAttentionWrapper.shape:", wrapped(batch).shape)
 
 
 if __name__ == "__main__":
