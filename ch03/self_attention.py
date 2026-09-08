@@ -1,11 +1,6 @@
-"""Chapter 3: a minimal self-attention example."""
+"""Chapter 3: minimal self-attention example."""
 
 import torch
-
-
-def softmax_naive(x):
-    """Compute softmax in a simple, explicit way for educational purposes."""
-    return torch.exp(x) / torch.exp(x).sum(dim=0)
 
 
 def main() -> None:
@@ -20,38 +15,14 @@ def main() -> None:
         ]  # step
     )
 
-    # query = inputs[1]
-    # attn_scores_2 = torch.empty(inputs.shape[0])
-    # for i, x_i in enumerate(inputs):
-    #     attn_scores_2[i] = torch.dot(x_i, query)
-    # print(attn_scores_2)
-
-    # attn_weights_2_tmp = attn_scores_2 / attn_scores_2.sum()
-    # print("attention weights:", attn_weights_2_tmp)
-    # print("sum:", attn_weights_2_tmp.sum())
-
-    # attn_weights_2_naive = softmax_naive(attn_scores_2)
-    # print("attention weights (naive):", attn_weights_2_naive)
-    # print("sum:", attn_weights_2_naive.sum())
-
-    # attn_weights_2 = torch.softmax(attn_scores_2, dim=0)
-    # print("attention weights:", attn_weights_2)
-    # print("sum:", attn_weights_2.sum())
-
-    # query = inputs[1]
-    # context_vec_2 = torch.zeros(query.shape)
-    # for i, x_i in enumerate(inputs):
-    #     context_vec_2 += attn_weights_2[i] * x_i
-    # print("context vector:", context_vec_2)
-
     attn_scores = inputs @ inputs.T
-    print("attention scores:", attn_scores)
     attn_weights = torch.softmax(attn_scores, dim=1)
+    context_vectors = attn_weights @ inputs
+
+    print("attention scores:", attn_scores)
     print("attention weights:", attn_weights)
     print("sum:", attn_weights.sum(dim=-1))
-
-    all_context_vecs = attn_weights @ inputs
-    print("context vectors:", all_context_vecs)
+    print("context vectors:", context_vectors)
 
 
 if __name__ == "__main__":
